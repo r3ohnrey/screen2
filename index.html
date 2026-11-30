@@ -3,113 +3,140 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#141414" />
+  <meta name="theme-color" content="#262626" />
   <meta name="color-scheme" content="dark" />
-  <title>Yojan Studio — Remote Screen 2</title>
+  <title>Yojan Studio — Screen 2 LIVE</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
     :root {
-      --bg: #1e1e1e;
-      --card: #363636;
+      color-scheme: dark;
+      --bg: #262626;
+      --card: #3d3d3d;
       --accent: #f5a642;
       --accent-rgb: 245, 166, 66;
       --text: #f2f2f2;
-      --muted: #a6a6a6;
+      --muted: #a8a8a8;
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      --neu-chassis: 8px 8px 20px rgba(6, 6, 6, 0.85), -5px -5px 14px rgba(255, 255, 255, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-      --neu-in: inset 3px 3px 8px rgba(6, 6, 6, 0.9), inset -2px -2px 6px rgba(255, 255, 255, 0.05);
-      --neu-btn: 3px 3px 8px rgba(6, 6, 6, 0.85), -2px -2px 5px rgba(255, 255, 255, 0.07);
+      --neu-chassis: 6px 6px 16px rgba(10, 10, 10, 0.8), -4px -4px 12px rgba(255, 255, 255, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      --neu-in: inset 3px 3px 7px rgba(6, 6, 6, 0.9), inset -2px -2px 6px rgba(255, 255, 255, 0.05);
+      --neu-btn: 3px 3px 7px rgba(10, 10, 10, 0.8), -2px -2px 5px rgba(255, 255, 255, 0.07), inset 0 0.5px 0 rgba(255, 255, 255, 0.14);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
 
     html, body {
       width: 100%;
       height: 100%;
+      height: 100dvh;
       background: var(--bg);
       color: var(--text);
       font-family: 'Poppins', system-ui, -apple-system, sans-serif;
       overflow: hidden;
     }
 
-    /* Join Lobby */
+    /* ================= JOIN LOBBY ================= */
     #lobby {
       position: fixed;
       inset: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
-      background: radial-gradient(circle at 50% 20%, rgba(var(--accent-rgb), 0.12), transparent 60%), #1e1e1e;
+      padding: 18px;
+      background: radial-gradient(circle at 50% 18%, rgba(var(--accent-rgb), 0.11), transparent 58%), var(--bg);
       z-index: 10;
     }
 
     body.live-mode #lobby { display: none; }
 
     .card {
-      width: min(380px, 100%);
+      width: min(360px, 100%);
       background: var(--card);
       border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 20px;
+      border-radius: 18px;
       box-shadow: var(--neu-chassis);
-      padding: 24px 22px;
+      padding: 22px 20px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
       text-align: center;
     }
 
     .brand {
-      font-size: 0.66rem;
+      font-size: 0.62rem;
       font-weight: 700;
-      letter-spacing: 1.4px;
-      color: var(--accent);
+      letter-spacing: 1.3px;
+      color: var(--muted);
       text-transform: uppercase;
     }
 
+    .title-row {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .live-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.75);
+      flex-shrink: 0;
+    }
+
     .title {
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       font-weight: 700;
       line-height: 1.2;
     }
 
     .sub {
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       color: var(--muted);
       line-height: 1.45;
     }
 
     .room-input {
       width: 100%;
-      height: 48px;
+      height: 46px;
       border-radius: 12px;
       border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(14, 14, 14, 0.65);
+      background: rgba(14, 14, 14, 0.62);
       box-shadow: var(--neu-in);
       color: #ffffff;
       font-family: var(--mono);
-      font-size: 1.15rem;
+      font-size: 1.12rem;
       font-weight: 700;
       letter-spacing: 3px;
       text-transform: uppercase;
       text-align: center;
       outline: none;
+      user-select: text;
+      -webkit-user-select: text;
     }
 
     .room-input:focus { border-color: var(--accent); }
 
     .connect-btn {
-      height: 46px;
+      height: 44px;
       border-radius: 12px;
-      border: 1.5px solid rgba(var(--accent-rgb), 0.7);
+      border: 1.5px solid rgba(var(--accent-rgb), 0.72);
       background: rgba(var(--accent-rgb), 0.24);
       box-shadow: var(--neu-btn);
       color: #ffffff;
       font-family: inherit;
-      font-size: 0.92rem;
+      font-size: 0.88rem;
       font-weight: 700;
       cursor: pointer;
       transition: transform 0.1s ease, background 0.15s ease;
@@ -120,14 +147,14 @@
 
     .status-pill {
       font-family: var(--mono);
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       color: var(--muted);
       min-height: 18px;
     }
     .status-pill.ok { color: var(--accent); }
-    .status-pill.err { color: #ff7b7b; }
+    .status-pill.err { color: #ff8080; }
 
-    /* Pure Black Audience Stage */
+    /* ================= PURE BLACK AUDIENCE STAGE ================= */
     #stage {
       display: none;
       position: fixed;
@@ -148,7 +175,10 @@
       object-fit: contain;
       background: #000000;
       display: block;
+      transition: opacity 0.28s ease;
     }
+
+    #remoteVideo.paused-feed { opacity: 0; }
 
     .stage-hud {
       position: absolute;
@@ -157,10 +187,10 @@
       transform: translateX(-50%);
       display: flex;
       align-items: center;
-      gap: 8px;
-      padding: 6px 12px;
+      gap: 7px;
+      padding: 6px 10px;
       border-radius: 999px;
-      background: rgba(24, 24, 24, 0.84);
+      background: rgba(24, 24, 24, 0.86);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border: 1px solid rgba(255, 255, 255, 0.16);
@@ -174,28 +204,23 @@
       pointer-events: none;
     }
 
-    .hud-tag {
-      font-family: var(--mono);
-      font-size: 0.68rem;
-      font-weight: 700;
-      color: var(--accent);
-      padding-right: 4px;
-      white-space: nowrap;
-    }
-
     .hud-btn {
-      height: 30px;
-      padding: 0 11px;
+      height: 29px;
+      padding: 0 12px;
       border-radius: 999px;
       border: 1px solid rgba(255, 255, 255, 0.16);
-      background: #363636;
-      color: #f0f0f0;
+      background: #3d3d3d;
+      color: #e8e8e8;
       font-family: var(--mono);
-      font-size: 0.66rem;
+      font-size: 0.64rem;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
+      flex-shrink: 0;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
     }
+
+    .hud-btn:active { transform: scale(0.95); }
 
     .hud-btn.active {
       border-color: var(--accent);
@@ -205,20 +230,22 @@
 
     .tap-hint {
       position: absolute;
-      top: 16px;
+      top: max(14px, env(safe-area-inset-top, 14px));
       left: 50%;
       transform: translateX(-50%);
       padding: 6px 14px;
       border-radius: 999px;
       background: rgba(20, 20, 20, 0.8);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      color: #e6e6e6;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: rgba(240, 240, 240, 0.85);
       font-family: var(--mono);
-      font-size: 0.7rem;
+      font-size: 0.66rem;
+      white-space: nowrap;
       pointer-events: none;
-      transition: opacity 0.4s ease;
+      transition: opacity 0.35s ease;
       z-index: 20;
     }
+
     .tap-hint.hide { opacity: 0; }
   </style>
 </head>
@@ -226,20 +253,22 @@
   <div id="lobby">
     <div class="card">
       <div class="brand">Custom Soundboard · Yojan Studio</div>
-      <div class="title">Remote Screen 2</div>
-      <p class="sub">Enter the Room ID shown on your booth's Screen 2 panel to mirror the live stage display over the internet.</p>
+      <div class="title-row">
+        <span class="live-dot"></span>
+        <div class="title">Screen 2 LIVE</div>
+      </div>
+      <p class="sub">Enter the Room ID to connect this display.</p>
       <input id="roomInput" class="room-input" type="text" maxlength="12" placeholder="ROOM ID" autocomplete="off" spellcheck="false" />
-      <button id="connectBtn" class="connect-btn" type="button">Connect to Stage</button>
+      <button id="connectBtn" class="connect-btn" type="button">Join LIVE</button>
       <div id="statusPill" class="status-pill">Ready</div>
     </div>
   </div>
 
   <div id="stage">
-    <video id="remoteVideo" autoplay playsinline muted></video>
-    <div id="tapHint" class="tap-hint">Connected · Tap screen for Fullscreen</div>
+    <video id="remoteVideo" autoplay playsinline></video>
+    <div id="tapHint" class="tap-hint hide">Tap for Fullscreen</div>
     <div class="stage-hud" id="stageHud">
-      <span id="hudRoom" class="hud-tag">LIVE</span>
-      <button id="hudMuteBtn" class="hud-btn" type="button">Muted</button>
+      <button id="hudMuteBtn" class="hud-btn" type="button">Audio</button>
       <button id="hudFsBtn" class="hud-btn" type="button">Fullscreen</button>
       <button id="hudLeaveBtn" class="hud-btn" type="button">Leave</button>
     </div>
@@ -247,13 +276,18 @@
 
   <script>
   (function () {
+    // Block accidental browser zoom
+    window.addEventListener('wheel', (e) => { if (e.ctrlKey || e.metaKey) e.preventDefault(); }, { passive: false });
+    window.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && ['+', '-', '=', '_', '0', 'Add', 'Subtract'].includes(e.key)) e.preventDefault();
+    }, true);
+
     const roomInput = document.getElementById('roomInput');
     const connectBtn = document.getElementById('connectBtn');
     const statusPill = document.getElementById('statusPill');
     const stage = document.getElementById('stage');
     const remoteVideo = document.getElementById('remoteVideo');
     const tapHint = document.getElementById('tapHint');
-    const hudRoom = document.getElementById('hudRoom');
     const hudMuteBtn = document.getElementById('hudMuteBtn');
     const hudFsBtn = document.getElementById('hudFsBtn');
     const hudLeaveBtn = document.getElementById('hudLeaveBtn');
@@ -263,8 +297,12 @@
     let mediaCall = null;
     let activeRoom = '';
     let wantConnected = false;
+    let userUnlockedAudio = false;
+    let localMuted = false;
+    let hostAudioMuted = true;
     let reconnectTimer = null;
     let idleTimer = null;
+    let hintTimer = null;
     let wakeLock = null;
     let heartbeatTimer = null;
 
@@ -275,6 +313,14 @@
     function setStatus(text, cls) {
       statusPill.textContent = text;
       statusPill.className = 'status-pill' + (cls ? ' ' + cls : '');
+    }
+
+    function showHint(msg, ms) {
+      clearTimeout(hintTimer);
+      if (!msg) { tapHint.classList.add('hide'); return; }
+      tapHint.textContent = msg;
+      tapHint.classList.remove('hide');
+      if (ms > 0) hintTimer = setTimeout(() => tapHint.classList.add('hide'), ms);
     }
 
     async function keepAwake() {
@@ -302,42 +348,80 @@
       } catch (e) {}
     }
 
+    function syncFsBtn() {
+      hudFsBtn.textContent = isFs() ? 'Exit FS' : 'Fullscreen';
+      hudFsBtn.classList.toggle('active', isFs());
+      if (isFs() && userUnlockedAudio) showHint('', 0);
+    }
+    document.addEventListener('fullscreenchange', syncFsBtn);
+    document.addEventListener('webkitfullscreenchange', syncFsBtn);
+
     function wakeHud() {
       stage.classList.remove('idle');
       clearTimeout(idleTimer);
-      idleTimer = setTimeout(() => stage.classList.add('idle'), 2600);
+      idleTimer = setTimeout(() => stage.classList.add('idle'), 2500);
     }
 
-    function showHint(msg, ms) {
-      tapHint.textContent = msg;
-      tapHint.classList.remove('hide');
-      if (ms > 0) setTimeout(() => tapHint.classList.add('hide'), ms);
+    function syncAudioState() {
+      const shouldMute = localMuted || !userUnlockedAudio;
+      remoteVideo.muted = shouldMute;
+      const active = !localMuted && userUnlockedAudio;
+      hudMuteBtn.textContent = localMuted ? 'Muted' : (userUnlockedAudio ? 'Audio ON' : 'Tap Audio');
+      hudMuteBtn.classList.toggle('active', active);
     }
 
-    function syncMuteUI() {
-      hudMuteBtn.textContent = remoteVideo.muted ? 'Muted' : 'Audio ON';
-      hudMuteBtn.classList.toggle('active', !remoteVideo.muted);
+    function tryPlayRemoteVideo(showInitialPrompt) {
+      if (!remoteVideo.srcObject) return;
+      remoteVideo.muted = localMuted || !userUnlockedAudio;
+      const p = remoteVideo.play();
+      if (p && typeof p.then === 'function') {
+        p.then(() => {
+          syncAudioState();
+          if (showInitialPrompt && !isFs()) {
+            showHint(!hostAudioMuted && !userUnlockedAudio && !localMuted ? 'Tap for Audio & Fullscreen' : 'Tap for Fullscreen', 3200);
+          }
+        }).catch(() => {
+          remoteVideo.muted = true;
+          userUnlockedAudio = false;
+          syncAudioState();
+          remoteVideo.play().catch(() => {});
+          if (!isFs()) showHint('Tap for Fullscreen', 3500);
+        });
+      }
     }
 
     function cleanupPeer() {
       clearTimeout(reconnectTimer);
       clearInterval(heartbeatTimer);
-      if (mediaCall) { try { mediaCall.close(); } catch (e) {} mediaCall = null; }
-      if (dataConn) { try { dataConn.close(); } catch (e) {} dataConn = null; }
-      if (peer) { try { peer.destroy(); } catch (e) {} peer = null; }
+      const oldCall = mediaCall;
+      const oldConn = dataConn;
+      const oldPeer = peer;
+      mediaCall = null;
+      dataConn = null;
+      peer = null;
+      if (oldCall) { try { oldCall.close(); } catch (e) {} }
+      if (oldConn) { try { oldConn.close(); } catch (e) {} }
+      if (oldPeer) { try { oldPeer.destroy(); } catch (e) {} }
     }
 
-    function scheduleReconnect(reason) {
+    function scheduleReconnect(lobbyMsg) {
       if (!wantConnected || !activeRoom) return;
-      setStatus(reason + ' — reconnecting...', 'err');
-      showHint('Connection lost — reconnecting...', 0);
+      if (!document.body.classList.contains('live-mode')) {
+        setStatus(lobbyMsg || 'Waiting for signal...', 'err');
+      } else {
+        // Stay silently pure black on the audience TV while reconnecting
+        remoteVideo.classList.add('paused-feed');
+        showHint('', 0);
+      }
       clearTimeout(reconnectTimer);
-      reconnectTimer = setTimeout(() => connectToRoom(activeRoom), 2800);
+      reconnectTimer = setTimeout(() => connectToRoom(activeRoom, false), 2600);
     }
 
-    function connectToRoom(roomCode) {
+    function connectToRoom(roomCode, fromUserClick) {
       const code = normRoom(roomCode);
       if (!code) { setStatus('Enter a valid Room ID', 'err'); return; }
+      if (fromUserClick) userUnlockedAudio = true;
+
       activeRoom = code;
       wantConnected = true;
       roomInput.value = code;
@@ -345,11 +429,12 @@
 
       cleanupPeer();
       connectBtn.disabled = true;
-      setStatus('Connecting to room ' + code + '...', '');
+      setStatus('Connecting...', '');
 
       const hostPeerId = 'yjs-s2-' + code.toLowerCase();
+      let myPeer;
       try {
-        peer = new Peer({
+        myPeer = new Peer({
           debug: 0,
           config: {
             iceServers: [
@@ -358,89 +443,133 @@
             ]
           }
         });
+        peer = myPeer;
       } catch (e) {
         connectBtn.disabled = false;
-        setStatus('PeerJS failed to start', 'err');
+        setStatus('Connection failed', 'err');
         return;
       }
 
-      peer.on('open', () => {
-        setStatus('Joining stage ' + code + '...', '');
-        dataConn = peer.connect(hostPeerId, { reliable: true });
+      myPeer.on('open', () => {
+        if (peer !== myPeer) return;
+        setStatus('Connecting...', '');
+        const conn = myPeer.connect(hostPeerId, { reliable: true });
+        dataConn = conn;
 
-        dataConn.on('open', () => {
-          setStatus('Connected — waiting for stage stream...', 'ok');
-          dataConn.send({ type: 's2_remote_join' });
+        conn.on('open', () => {
+          if (dataConn !== conn) return;
+          setStatus('Connected...', 'ok');
+          conn.send({ type: 's2_remote_join' });
           heartbeatTimer = setInterval(() => {
-            if (dataConn && dataConn.open) {
-              try { dataConn.send({ type: 's2_remote_pong' }); } catch (e) {}
+            if (dataConn === conn && conn.open) {
+              try { conn.send({ type: 's2_remote_pong' }); } catch (e) {}
             }
           }, 2500);
         });
 
-        dataConn.on('data', (msg) => {
-          if (!msg || typeof msg !== 'object') return;
+        conn.on('data', (msg) => {
+          if (dataConn !== conn || !msg || typeof msg !== 'object') return;
           if (msg.type === 's2_remote_meta') {
-            hudRoom.textContent = 'LIVE · ' + code + (msg.label ? ' · ' + msg.label : '');
+            if (typeof msg.audioMuted === 'boolean') hostAudioMuted = msg.audioMuted;
+            syncAudioState();
+          } else if (msg.type === 's2_remote_stop') {
+            remoteVideo.classList.add('paused-feed');
+            showHint('', 0);
           }
         });
 
-        dataConn.on('close', () => scheduleReconnect('Host disconnected'));
-        dataConn.on('error', () => scheduleReconnect('Link interrupted'));
+        conn.on('close', () => {
+          if (dataConn !== conn) return;
+          scheduleReconnect('Waiting for signal...');
+        });
+        conn.on('error', () => {
+          if (dataConn !== conn) return;
+          scheduleReconnect('Reconnecting...');
+        });
       });
 
-      peer.on('call', (call) => {
+      myPeer.on('call', (call) => {
+        if (peer !== myPeer) return;
+        const prevCall = mediaCall;
         mediaCall = call;
+        if (prevCall && prevCall !== call) {
+          try { prevCall.close(); } catch (e) {}
+        }
+
         call.answer();
         call.on('stream', (stream) => {
+          if (mediaCall !== call) return;
+          const wasAlreadyLive = document.body.classList.contains('live-mode');
           remoteVideo.srcObject = stream;
-          remoteVideo.muted = true;
-          syncMuteUI();
-          remoteVideo.play().catch(() => {});
+          remoteVideo.classList.remove('paused-feed');
           document.body.classList.add('live-mode');
           connectBtn.disabled = false;
-          hudRoom.textContent = 'LIVE · ' + code;
+          syncAudioState();
+          syncFsBtn();
           keepAwake();
           wakeHud();
-          showHint('Connected · Tap for Fullscreen', 3500);
+          tryPlayRemoteVideo(!wasAlreadyLive);
         });
-        call.on('close', () => scheduleReconnect('Stream ended'));
-        call.on('error', () => scheduleReconnect('Stream error'));
+
+        call.on('close', () => {
+          if (mediaCall !== call) return;
+          mediaCall = null;
+          scheduleReconnect('Waiting for signal...');
+        });
+
+        call.on('error', () => {
+          if (mediaCall !== call) return;
+          mediaCall = null;
+          scheduleReconnect('Reconnecting...');
+        });
       });
 
-      peer.on('error', (err) => {
+      myPeer.on('error', (err) => {
+        if (peer !== myPeer) return;
         connectBtn.disabled = false;
-        if (err && err.type === 'peer-unavailable') {
-          scheduleReconnect('Room ' + code + ' not broadcasting');
-        } else {
-          scheduleReconnect('Network issue');
-        }
+        scheduleReconnect(err && err.type === 'peer-unavailable' ? 'Not live yet — retrying...' : 'Reconnecting...');
       });
     }
 
-    connectBtn.addEventListener('click', () => connectToRoom(roomInput.value));
+    connectBtn.addEventListener('click', () => connectToRoom(roomInput.value, true));
     roomInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') { e.preventDefault(); connectToRoom(roomInput.value); }
+      if (e.key === 'Enter') { e.preventDefault(); connectToRoom(roomInput.value, true); }
     });
 
     stage.addEventListener('mousemove', wakeHud);
+
+    let lastTapAt = 0;
     stage.addEventListener('click', (e) => {
       if (e.target.closest('.stage-hud')) { wakeHud(); return; }
+      const now = Date.now();
+      const isDouble = (now - lastTapAt) < 340;
+      lastTapAt = now;
       keepAwake();
-      if (remoteVideo.paused && remoteVideo.srcObject) remoteVideo.play().catch(() => {});
+      userUnlockedAudio = true;
+      syncAudioState();
+      if (remoteVideo.srcObject) {
+        remoteVideo.muted = localMuted;
+        remoteVideo.play().catch(() => {});
+      }
+      showHint('', 0);
       if (!isFs()) toggleFs();
+      else if (isDouble) toggleFs();
       wakeHud();
     });
 
     hudMuteBtn.addEventListener('click', (e) => {
       e.stopPropagation();
-      remoteVideo.muted = !remoteVideo.muted;
-      syncMuteUI();
+      userUnlockedAudio = true;
+      localMuted = !localMuted;
+      syncAudioState();
+      if (!localMuted && remoteVideo.srcObject) remoteVideo.play().catch(() => {});
       wakeHud();
     });
 
     hudFsBtn.addEventListener('click', (e) => {
       e.stopPropagation();
+      userUnlockedAudio = true;
+      syncAudioState();
       toggleFs();
       wakeHud();
     });
@@ -450,22 +579,38 @@
       wantConnected = false;
       cleanupPeer();
       remoteVideo.srcObject = null;
+      remoteVideo.classList.remove('paused-feed');
       document.body.classList.remove('live-mode');
       if (isFs()) toggleFs();
-      setStatus('Disconnected', '');
+      setStatus('Ready', '');
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (!document.body.classList.contains('live-mode')) return;
+      if (e.key === 'f' || e.key === 'F') { e.preventDefault(); toggleFs(); wakeHud(); }
+      if (e.key === 'm' || e.key === 'M') {
+        e.preventDefault();
+        userUnlockedAudio = true;
+        localMuted = !localMuted;
+        syncAudioState();
+        wakeHud();
+      }
     });
 
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && document.body.classList.contains('live-mode')) keepAwake();
+      if (!document.hidden && document.body.classList.contains('live-mode')) {
+        keepAwake();
+        if (remoteVideo.paused && remoteVideo.srcObject) remoteVideo.play().catch(() => {});
+      }
     });
 
-    // Auto-read Room ID from #room=XXXX or ?room=XXXX (QR scan)
+    // Auto-read Room ID from #room=XXXX or ?room=XXXX (QR scan or Copy Link)
     const hashMatch = /room=([A-Za-z0-9_-]+)/i.exec(location.hash || '');
     const queryMatch = /room=([A-Za-z0-9_-]+)/i.exec(location.search || '');
     const autoRoom = (hashMatch && hashMatch[1]) || (queryMatch && queryMatch[1]) || '';
     if (autoRoom) {
       roomInput.value = normRoom(autoRoom);
-      connectToRoom(autoRoom);
+      connectToRoom(autoRoom, false);
     } else {
       try {
         const last = localStorage.getItem('yjs_s2_last_room');
