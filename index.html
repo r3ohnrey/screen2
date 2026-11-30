@@ -1,29 +1,24 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#262626" />
+  <meta name="theme-color" content="#000000" />
   <meta name="color-scheme" content="dark" />
-  <title>Yojan Studio — Screen 2 LIVE</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&display=swap" rel="stylesheet" />
+  <title>Screen 2</title>
   <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
     :root {
       color-scheme: dark;
-      --bg: #262626;
-      --card: #3d3d3d;
-      --accent: #f5a642;
-      --accent-rgb: 245, 166, 66;
-      --text: #f2f2f2;
-      --muted: #a8a8a8;
+      --bg: #000000;
+      --surface: #0e0e0e;
+      --surface-hover: #171717;
+      --border: #242424;
+      --border-focus: #444444;
+      --text: #8c8c8c;
+      --text-bright: #b8b8b8;
+      --muted: #525252;
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      --neu-chassis: 6px 6px 16px rgba(10, 10, 10, 0.8), -4px -4px 12px rgba(255, 255, 255, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.16);
-      --neu-in: inset 3px 3px 7px rgba(6, 6, 6, 0.9), inset -2px -2px 6px rgba(255, 255, 255, 0.05);
-      --neu-btn: 3px 3px 7px rgba(10, 10, 10, 0.8), -2px -2px 5px rgba(255, 255, 255, 0.07), inset 0 0.5px 0 rgba(255, 255, 255, 0.14);
     }
 
     * {
@@ -39,123 +34,94 @@
       width: 100%;
       height: 100%;
       height: 100dvh;
-      background: var(--bg);
+      background: #000000;
       color: var(--text);
-      font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       overflow: hidden;
     }
 
-    /* ================= JOIN LOBBY ================= */
     #lobby {
       position: fixed;
       inset: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 18px;
-      background: radial-gradient(circle at 50% 18%, rgba(var(--accent-rgb), 0.11), transparent 58%), var(--bg);
+      padding: 16px;
+      background: #000000;
       z-index: 10;
     }
 
     body.live-mode #lobby { display: none; }
 
-    .card {
-      width: min(360px, 100%);
-      background: var(--card);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 18px;
-      box-shadow: var(--neu-chassis);
-      padding: 22px 20px;
+    .join-box {
+      width: min(220px, 84vw);
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      text-align: center;
-    }
-
-    .brand {
-      font-size: 0.62rem;
-      font-weight: 700;
-      letter-spacing: 1.3px;
-      color: var(--muted);
-      text-transform: uppercase;
-    }
-
-    .title-row {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
       gap: 8px;
-    }
-
-    .live-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.75);
-      flex-shrink: 0;
-    }
-
-    .title {
-      font-size: 1.2rem;
-      font-weight: 700;
-      line-height: 1.2;
-    }
-
-    .sub {
-      font-size: 0.74rem;
-      color: var(--muted);
-      line-height: 1.45;
+      text-align: center;
     }
 
     .room-input {
       width: 100%;
-      height: 46px;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(14, 14, 14, 0.62);
-      box-shadow: var(--neu-in);
-      color: #ffffff;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-bright);
       font-family: var(--mono);
-      font-size: 1.12rem;
-      font-weight: 700;
-      letter-spacing: 3px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 2px;
       text-transform: uppercase;
       text-align: center;
       outline: none;
       user-select: text;
       -webkit-user-select: text;
+      transition: border-color 0.15s ease;
     }
 
-    .room-input:focus { border-color: var(--accent); }
+    .room-input::placeholder {
+      color: var(--muted);
+      letter-spacing: 0.6px;
+      text-transform: none;
+      font-weight: 500;
+    }
+
+    .room-input:focus {
+      border-color: var(--border-focus);
+    }
 
     .connect-btn {
-      height: 44px;
-      border-radius: 12px;
-      border: 1.5px solid rgba(var(--accent-rgb), 0.72);
-      background: rgba(var(--accent-rgb), 0.24);
-      box-shadow: var(--neu-btn);
-      color: #ffffff;
+      width: 100%;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
       font-family: inherit;
-      font-size: 0.88rem;
-      font-weight: 700;
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.4px;
       cursor: pointer;
-      transition: transform 0.1s ease, background 0.15s ease;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
     }
 
-    .connect-btn:active { transform: scale(0.97); }
-    .connect-btn:disabled { opacity: 0.55; pointer-events: none; }
+    .connect-btn:hover {
+      background: var(--surface-hover);
+      color: var(--text-bright);
+      border-color: var(--border-focus);
+    }
+
+    .connect-btn:active { transform: scale(0.98); }
+    .connect-btn:disabled { opacity: 0.45; pointer-events: none; }
 
     .status-pill {
       font-family: var(--mono);
-      font-size: 0.68rem;
+      font-size: 0.62rem;
       color: var(--muted);
-      min-height: 18px;
+      min-height: 15px;
     }
-    .status-pill.ok { color: var(--accent); }
-    .status-pill.err { color: #ff8080; }
 
-    /* ================= PURE BLACK AUDIENCE STAGE ================= */
     #stage {
       display: none;
       position: fixed;
@@ -176,25 +142,23 @@
       object-fit: contain;
       background: #000000;
       display: block;
-      transition: opacity 0.28s ease;
+      transition: opacity 0.25s ease;
     }
 
     #remoteVideo.paused-feed { opacity: 0; }
 
     .stage-hud {
       position: absolute;
-      bottom: max(18px, calc(env(safe-area-inset-bottom, 0px) + 12px));
+      bottom: max(16px, calc(env(safe-area-inset-bottom, 0px) + 10px));
       left: 50%;
       transform: translateX(-50%);
       display: flex;
       align-items: center;
-      gap: 7px;
-      padding: 6px 10px;
+      gap: 6px;
+      padding: 5px 8px;
       border-radius: 999px;
-      background: rgba(24, 24, 24, 0.86);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(12, 12, 12, 0.86);
+      border: 1px solid var(--border);
       opacity: 1;
       transition: opacity 0.25s ease;
       z-index: 20;
@@ -206,27 +170,32 @@
     }
 
     .hud-btn {
-      height: 29px;
-      padding: 0 12px;
+      height: 26px;
+      padding: 0 10px;
       border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: #3d3d3d;
-      color: #e8e8e8;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
       font-family: var(--mono);
-      font-size: 0.64rem;
-      font-weight: 700;
+      font-size: 0.6rem;
+      font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
       flex-shrink: 0;
-      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
 
-    .hud-btn:active { transform: scale(0.95); }
+    .hud-btn:hover {
+      background: var(--surface-hover);
+      color: var(--text-bright);
+    }
+
+    .hud-btn:active { transform: scale(0.96); }
 
     .hud-btn.active {
-      border-color: var(--accent);
-      color: var(--accent);
-      background: rgba(var(--accent-rgb), 0.18);
+      border-color: var(--border-focus);
+      color: var(--text-bright);
+      background: var(--surface-hover);
     }
 
     .tap-hint {
@@ -234,13 +203,13 @@
       top: max(14px, env(safe-area-inset-top, 14px));
       left: 50%;
       transform: translateX(-50%);
-      padding: 6px 14px;
+      padding: 5px 12px;
       border-radius: 999px;
-      background: rgba(20, 20, 20, 0.8);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      color: rgba(240, 240, 240, 0.85);
+      background: rgba(12, 12, 12, 0.82);
+      border: 1px solid var(--border);
+      color: var(--text);
       font-family: var(--mono);
-      font-size: 0.66rem;
+      font-size: 0.6rem;
       white-space: nowrap;
       pointer-events: none;
       transition: opacity 0.35s ease;
@@ -252,16 +221,10 @@
 </head>
 <body>
   <div id="lobby">
-    <div class="card">
-      <div class="brand">Custom Soundboard · Yojan Studio</div>
-      <div class="title-row">
-        <span class="live-dot"></span>
-        <div class="title">Screen 2 LIVE</div>
-      </div>
-      <p class="sub">Enter the Room ID to connect this display.</p>
-      <input id="roomInput" class="room-input" type="text" maxlength="12" placeholder="ROOM ID" autocomplete="off" spellcheck="false" />
+    <div class="join-box">
+      <input id="roomInput" class="room-input" type="text" maxlength="12" placeholder="Enter Room ID" autocomplete="off" spellcheck="false" />
       <button id="connectBtn" class="connect-btn" type="button">Join LIVE</button>
-      <div id="statusPill" class="status-pill">Ready</div>
+      <div id="statusPill" class="status-pill"></div>
     </div>
   </div>
 
@@ -271,13 +234,12 @@
     <div class="stage-hud" id="stageHud">
       <button id="hudMuteBtn" class="hud-btn" type="button">Audio</button>
       <button id="hudFsBtn" class="hud-btn" type="button">Fullscreen</button>
-      <button id="hudLeaveBtn" class="hud-btn" type="button">Leave</button>
+      <button id="hudExitBtn" class="hud-btn" type="button">Exit LIVE</button>
     </div>
   </div>
 
   <script>
   (function () {
-    // Block accidental browser zoom
     window.addEventListener('wheel', (e) => { if (e.ctrlKey || e.metaKey) e.preventDefault(); }, { passive: false });
     window.addEventListener('keydown', (e) => {
       if ((e.ctrlKey || e.metaKey) && ['+', '-', '=', '_', '0', 'Add', 'Subtract'].includes(e.key)) e.preventDefault();
@@ -291,7 +253,7 @@
     const tapHint = document.getElementById('tapHint');
     const hudMuteBtn = document.getElementById('hudMuteBtn');
     const hudFsBtn = document.getElementById('hudFsBtn');
-    const hudLeaveBtn = document.getElementById('hudLeaveBtn');
+    const hudExitBtn = document.getElementById('hudExitBtn');
 
     let peer = null;
     let dataConn = null;
@@ -311,9 +273,8 @@
       return String(v || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
     }
 
-    function setStatus(text, cls) {
-      statusPill.textContent = text;
-      statusPill.className = 'status-pill' + (cls ? ' ' + cls : '');
+    function setStatus(text) {
+      statusPill.textContent = text || '';
     }
 
     function showHint(msg, ms) {
@@ -408,9 +369,8 @@
     function scheduleReconnect(lobbyMsg) {
       if (!wantConnected || !activeRoom) return;
       if (!document.body.classList.contains('live-mode')) {
-        setStatus(lobbyMsg || 'Waiting for signal...', 'err');
+        setStatus(lobbyMsg || 'Waiting...');
       } else {
-        // Stay silently pure black on the audience TV while reconnecting
         remoteVideo.classList.add('paused-feed');
         showHint('', 0);
       }
@@ -420,7 +380,7 @@
 
     function connectToRoom(roomCode, fromUserClick) {
       const code = normRoom(roomCode);
-      if (!code) { setStatus('Enter a valid Room ID', 'err'); return; }
+      if (!code) { setStatus('Enter Room ID'); return; }
       if (fromUserClick) userUnlockedAudio = true;
 
       activeRoom = code;
@@ -430,7 +390,7 @@
 
       cleanupPeer();
       connectBtn.disabled = true;
-      setStatus('Connecting...', '');
+      setStatus('Connecting...');
 
       const hostPeerId = 'yjs-s2-' + code.toLowerCase();
       let myPeer;
@@ -447,19 +407,18 @@
         peer = myPeer;
       } catch (e) {
         connectBtn.disabled = false;
-        setStatus('Connection failed', 'err');
+        setStatus('Connection failed');
         return;
       }
 
       myPeer.on('open', () => {
         if (peer !== myPeer) return;
-        setStatus('Connecting...', '');
         const conn = myPeer.connect(hostPeerId, { reliable: true });
         dataConn = conn;
 
         conn.on('open', () => {
           if (dataConn !== conn) return;
-          setStatus('Connected...', 'ok');
+          setStatus('Waiting...');
           conn.send({ type: 's2_remote_join' });
           heartbeatTimer = setInterval(() => {
             if (dataConn === conn && conn.open) {
@@ -481,7 +440,7 @@
 
         conn.on('close', () => {
           if (dataConn !== conn) return;
-          scheduleReconnect('Waiting for signal...');
+          scheduleReconnect('Waiting...');
         });
         conn.on('error', () => {
           if (dataConn !== conn) return;
@@ -505,6 +464,7 @@
           remoteVideo.classList.remove('paused-feed');
           document.body.classList.add('live-mode');
           connectBtn.disabled = false;
+          setStatus('');
           syncAudioState();
           syncFsBtn();
           keepAwake();
@@ -515,7 +475,7 @@
         call.on('close', () => {
           if (mediaCall !== call) return;
           mediaCall = null;
-          scheduleReconnect('Waiting for signal...');
+          scheduleReconnect('Waiting...');
         });
 
         call.on('error', () => {
@@ -528,7 +488,7 @@
       myPeer.on('error', (err) => {
         if (peer !== myPeer) return;
         connectBtn.disabled = false;
-        scheduleReconnect(err && err.type === 'peer-unavailable' ? 'Not live yet — retrying...' : 'Reconnecting...');
+        scheduleReconnect(err && err.type === 'peer-unavailable' ? 'Offline — retrying...' : 'Reconnecting...');
       });
     }
 
@@ -575,7 +535,7 @@
       wakeHud();
     });
 
-    hudLeaveBtn.addEventListener('click', (e) => {
+    hudExitBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       wantConnected = false;
       cleanupPeer();
@@ -583,7 +543,7 @@
       remoteVideo.classList.remove('paused-feed');
       document.body.classList.remove('live-mode');
       if (isFs()) toggleFs();
-      setStatus('Ready', '');
+      setStatus('');
     });
 
     document.addEventListener('keydown', (e) => {
@@ -605,7 +565,6 @@
       }
     });
 
-    // Auto-read Room ID from #room=XXXX or ?room=XXXX (QR scan or Copy Link)
     const hashMatch = /room=([A-Za-z0-9_-]+)/i.exec(location.hash || '');
     const queryMatch = /room=([A-Za-z0-9_-]+)/i.exec(location.search || '');
     const autoRoom = (hashMatch && hashMatch[1]) || (queryMatch && queryMatch[1]) || '';
