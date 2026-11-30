@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#141414" />
+  <meta name="color-scheme" content="dark" />
+  <title>Yojan Studio — Remote Screen 2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <style>
+    :root {
+      --bg: #1e1e1e;
+      --card: #363636;
+      --accent: #f5a642;
+      --accent-rgb: 245, 166, 66;
+      --text: #f2f2f2;
+      --muted: #a6a6a6;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --neu-chassis: 8px 8px 20px rgba(6, 6, 6, 0.85), -5px -5px 14px rgba(255, 255, 255, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      --neu-in: inset 3px 3px 8px rgba(6, 6, 6, 0.9), inset -2px -2px 6px rgba(255, 255, 255, 0.05);
+      --neu-btn: 3px 3px 8px rgba(6, 6, 6, 0.85), -2px -2px 5px rgba(255, 255, 255, 0.07);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+    }
+
+    /* Join Lobby */
+    #lobby {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at 50% 20%, rgba(var(--accent-rgb), 0.12), transparent 60%), #1e1e1e;
+      z-index: 10;
+    }
+
+    body.live-mode #lobby { display: none; }
+
+    .card {
+      width: min(380px, 100%);
+      background: var(--card);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 20px;
+      box-shadow: var(--neu-chassis);
+      padding: 24px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      text-align: center;
+    }
+
+    .brand {
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+
+    .title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .room-input {
+      width: 100%;
+      height: 48px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(14, 14, 14, 0.65);
+      box-shadow: var(--neu-in);
+      color: #ffffff;
+      font-family: var(--mono);
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      text-align: center;
+      outline: none;
+    }
+
+    .room-input:focus { border-color: var(--accent); }
+
+    .connect-btn {
+      height: 46px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(var(--accent-rgb), 0.7);
+      background: rgba(var(--accent-rgb), 0.24);
+      box-shadow: var(--neu-btn);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .connect-btn:active { transform: scale(0.97); }
+    .connect-btn:disabled { opacity: 0.55; pointer-events: none; }
+
+    .status-pill {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--muted);
+      min-height: 18px;
+    }
+    .status-pill.ok { color: var(--accent); }
+    .status-pill.err { color: #ff7b7b; }
+
+    /* Pure Black Audience Stage */
+    #stage {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #000000;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: default;
+    }
+
+    body.live-mode #stage { display: flex; }
+    #stage.idle { cursor: none; }
+
+    #remoteVideo {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #000000;
+      display: block;
+    }
+
+    .stage-hud {
+      position: absolute;
+      bottom: max(18px, calc(env(safe-area-inset-bottom, 0px) + 12px));
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(24, 24, 24, 0.84);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      opacity: 1;
+      transition: opacity 0.25s ease;
+      z-index: 20;
+    }
+
+    #stage.idle .stage-hud {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .hud-tag {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--accent);
+      padding-right: 4px;
+      white-space: nowrap;
+    }
+
+    .hud-btn {
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: #363636;
+      color: #f0f0f0;
+      font-family: var(--mono);
+      font-size: 0.66rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .hud-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(var(--accent-rgb), 0.18);
+    }
+
+    .tap-hint {
+      position: absolute;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(20, 20, 20, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #e6e6e6;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+      z-index: 20;
+    }
+    .tap-hint.hide { opacity: 0; }
+  </style>
+</head>
+<body>
+  <div id="lobby">
+    <div class="card">
+      <div class="brand">Custom Soundboard · Yojan Studio</div>
+      <div class="title">Remote Screen 2</div>
+      <p class="sub">Enter the Room ID shown on your booth's Screen 2 panel to mirror the live stage display over the internet.</p>
+      <input id="roomInput" class="room-input" type="text" maxlength="12" placeholder="ROOM ID" autocomplete="off" spellcheck="false" />
+      <button id="connectBtn" class="connect-btn" type="button">Connect to Stage</button>
+      <div id="statusPill" class="status-pill">Ready</div>
+    </div>
+  </div>
+
+  <div id="stage">
+    <video id="remoteVideo" autoplay playsinline muted></video>
+    <div id="tapHint" class="tap-hint">Connected · Tap screen for Fullscreen</div>
+    <div class="stage-hud" id="stageHud">
+      <span id="hudRoom" class="hud-tag">LIVE</span>
+      <button id="hudMuteBtn" class="hud-btn" type="button">Muted</button>
+      <button id="hudFsBtn" class="hud-btn" type="button">Fullscreen</button>
+      <button id="hudLeaveBtn" class="hud-btn" type="button">Leave</button>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    const roomInput = document.getElementById('roomInput');
+    const connectBtn = document.getElementById('connectBtn');
+    const statusPill = document.getElementById('statusPill');
+    const stage = document.getElementById('stage');
+    const remoteVideo = document.getElementById('remoteVideo');
+    const tapHint = document.getElementById('tapHint');
+    const hudRoom = document.getElementById('hudRoom');
+    const hudMuteBtn = document.getElementById('hudMuteBtn');
+    const hudFsBtn = document.getElementById('hudFsBtn');
+    const hudLeaveBtn = document.getElementById('hudLeaveBtn');
+
+    let peer = null;
+    let dataConn = null;
+    let mediaCall = null;
+    let activeRoom = '';
+    let wantConnected = false;
+    let reconnectTimer = null;
+    let idleTimer = null;
+    let wakeLock = null;
+    let heartbeatTimer = null;
+
+    function normRoom(v) {
+      return String(v || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+    }
+
+    function setStatus(text, cls) {
+      statusPill.textContent = text;
+      statusPill.className = 'status-pill' + (cls ? ' ' + cls : '');
+    }
+
+    async function keepAwake() {
+      if (document.hidden || !('wakeLock' in navigator)) return;
+      try {
+        if (wakeLock && !wakeLock.released) return;
+        wakeLock = await navigator.wakeLock.request('screen');
+      } catch (e) {}
+    }
+
+    function isFs() {
+      return !!(document.fullscreenElement || document.webkitFullscreenElement);
+    }
+
+    function toggleFs() {
+      try {
+        if (!isFs()) {
+          const el = document.documentElement;
+          if (el.requestFullscreen) el.requestFullscreen({ navigationUI: 'hide' }).catch(() => el.requestFullscreen().catch(() => {}));
+          else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+        } else {
+          if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        }
+      } catch (e) {}
+    }
+
+    function wakeHud() {
+      stage.classList.remove('idle');
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => stage.classList.add('idle'), 2600);
+    }
+
+    function showHint(msg, ms) {
+      tapHint.textContent = msg;
+      tapHint.classList.remove('hide');
+      if (ms > 0) setTimeout(() => tapHint.classList.add('hide'), ms);
+    }
+
+    function syncMuteUI() {
+      hudMuteBtn.textContent = remoteVideo.muted ? 'Muted' : 'Audio ON';
+      hudMuteBtn.classList.toggle('active', !remoteVideo.muted);
+    }
+
+    function cleanupPeer() {
+      clearTimeout(reconnectTimer);
+      clearInterval(heartbeatTimer);
+      if (mediaCall) { try { mediaCall.close(); } catch (e) {} mediaCall = null; }
+      if (dataConn) { try { dataConn.close(); } catch (e) {} dataConn = null; }
+      if (peer) { try { peer.destroy(); } catch (e) {} peer = null; }
+    }
+
+    function scheduleReconnect(reason) {
+      if (!wantConnected || !activeRoom) return;
+      setStatus(reason + ' — reconnecting...', 'err');
+      showHint('Connection lost — reconnecting...', 0);
+      clearTimeout(reconnectTimer);
+      reconnectTimer = setTimeout(() => connectToRoom(activeRoom), 2800);
+    }
+
+    function connectToRoom(roomCode) {
+      const code = normRoom(roomCode);
+      if (!code) { setStatus('Enter a valid Room ID', 'err'); return; }
+      activeRoom = code;
+      wantConnected = true;
+      roomInput.value = code;
+      try { localStorage.setItem('yjs_s2_last_room', code); } catch (e) {}
+
+      cleanupPeer();
+      connectBtn.disabled = true;
+      setStatus('Connecting to room ' + code + '...', '');
+
+      const hostPeerId = 'yjs-s2-' + code.toLowerCase();
+      try {
+        peer = new Peer({
+          debug: 0,
+          config: {
+            iceServers: [
+              { urls: 'stun:stun.l.google.com:19302' },
+              { urls: 'stun:stun1.l.google.com:19302' }
+            ]
+          }
+        });
+      } catch (e) {
+        connectBtn.disabled = false;
+        setStatus('PeerJS failed to start', 'err');
+        return;
+      }
+
+      peer.on('open', () => {
+        setStatus('Joining stage ' + code + '...', '');
+        dataConn = peer.connect(hostPeerId, { reliable: true });
+
+        dataConn.on('open', () => {
+          setStatus('Connected — waiting for stage stream...', 'ok');
+          dataConn.send({ type: 's2_remote_join' });
+          heartbeatTimer = setInterval(() => {
+            if (dataConn && dataConn.open) {
+              try { dataConn.send({ type: 's2_remote_pong' }); } catch (e) {}
+            }
+          }, 2500);
+        });
+
+        dataConn.on('data', (msg) => {
+          if (!msg || typeof msg !== 'object') return;
+          if (msg.type === 's2_remote_meta') {
+            hudRoom.textContent = 'LIVE · ' + code + (msg.label ? ' · ' + msg.label : '');
+          }
+        });
+
+        dataConn.on('close', () => scheduleReconnect('Host disconnected'));
+        dataConn.on('error', () => scheduleReconnect('Link interrupted'));
+      });
+
+      peer.on('call', (call) => {
+        mediaCall = call;
+        call.answer();
+        call.on('stream', (stream) => {
+          remoteVideo.srcObject = stream;
+          remoteVideo.muted = true;
+          syncMuteUI();
+          remoteVideo.play().catch(() => {});
+          document.body.classList.add('live-mode');
+          connectBtn.disabled = false;
+          hudRoom.textContent = 'LIVE · ' + code;
+          keepAwake();
+          wakeHud();
+          showHint('Connected · Tap for Fullscreen', 3500);
+        });
+        call.on('close', () => scheduleReconnect('Stream ended'));
+        call.on('error', () => scheduleReconnect('Stream error'));
+      });
+
+      peer.on('error', (err) => {
+        connectBtn.disabled = false;
+        if (err && err.type === 'peer-unavailable') {
+          scheduleReconnect('Room ' + code + ' not broadcasting');
+        } else {
+          scheduleReconnect('Network issue');
+        }
+      });
+    }
+
+    connectBtn.addEventListener('click', () => connectToRoom(roomInput.value));
+    roomInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); connectToRoom(roomInput.value); }
+    });
+
+    stage.addEventListener('mousemove', wakeHud);
+    stage.addEventListener('click', (e) => {
+      if (e.target.closest('.stage-hud')) { wakeHud(); return; }
+      keepAwake();
+      if (remoteVideo.paused && remoteVideo.srcObject) remoteVideo.play().catch(() => {});
+      if (!isFs()) toggleFs();
+      wakeHud();
+    });
+
+    hudMuteBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      remoteVideo.muted = !remoteVideo.muted;
+      syncMuteUI();
+      wakeHud();
+    });
+
+    hudFsBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleFs();
+      wakeHud();
+    });
+
+    hudLeaveBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      wantConnected = false;
+      cleanupPeer();
+      remoteVideo.srcObject = null;
+      document.body.classList.remove('live-mode');
+      if (isFs()) toggleFs();
+      setStatus('Disconnected', '');
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && document.body.classList.contains('live-mode')) keepAwake();
+    });
+
+    // Auto-read Room ID from #room=XXXX or ?room=XXXX (QR scan)
+    const hashMatch = /room=([A-Za-z0-9_-]+)/i.exec(location.hash || '');
+    const queryMatch = /room=([A-Za-z0-9_-]+)/i.exec(location.search || '');
+    const autoRoom = (hashMatch && hashMatch[1]) || (queryMatch && queryMatch[1]) || '';
+    if (autoRoom) {
+      roomInput.value = normRoom(autoRoom);
+      connectToRoom(autoRoom);
+    } else {
+      try {
+        const last = localStorage.getItem('yjs_s2_last_room');
+        if (last) roomInput.value = last;
+      } catch (e) {}
+    }
+  })();
+  </script>
+</body>
+</html>
